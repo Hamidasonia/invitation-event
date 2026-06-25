@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Undangan Kegiatan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --subuh:#0F3A36;      /* deep teal-green night   */
+    --subuh-2:#0A2B28;    /* darker base             */
+    --pelita:#E3B23C;     /* warm gold accent        */
+    --pelita-soft:#F0CE74;
+    --embun:#F7F2E7;      /* soft cream surface      */
+    --embun-2:#EDE5D2;
+    --daun:#2E8B62;       /* emerald, correct        */
+    --tanah:#C46A4B;      /* clay path / wrong       */
+    --ink:#15302C;        /* dark text on cream      */
+    --ink-soft:#4D6660;
+    --shadow:rgba(8,30,28,.35);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  body{
+    font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    background:
+      radial-gradient(120% 80% at 50% -10%, #15514A 0%, var(--subuh) 42%, var(--subuh-2) 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px 16px;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23E3B23C' stroke-width='1' opacity='0.06'%3E%3Cpath d='M30 6 L36 24 L54 30 L36 36 L30 54 L24 36 L6 30 L24 24 Z'/%3E%3Ccircle cx='30' cy='30' r='13'/%3E%3C/g%3E%3C/svg%3E");
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .crescent{
+    position:fixed;
+    top:30px;right:34px;
+    width:46px;height:46px;
+    z-index:0;opacity:.9;
+    filter:drop-shadow(0 0 14px rgba(227,178,60,.4));
+  }
+  @media(max-width:520px){.crescent{width:34px;height:34px;top:18px;right:18px}}
+
+  /* ---------- card / arch frame ---------- */
+  .card{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:460px;
+    background:var(--embun);
+    border-radius:230px 230px 28px 28px;
+    padding:46px 30px 38px;
+    box-shadow:0 30px 70px -20px var(--shadow), 0 0 0 1px rgba(227,178,60,.25);
+    overflow:hidden;
+  }
+  .card::after{
+    content:"";
+    position:absolute;
+    inset:12px;
+    border:1px solid rgba(227,178,60,.45);
+    border-radius:218px 218px 18px 18px;
+    pointer-events:none;
+  }
+
+  .screen{display:none;animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+  .screen.is-active{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* ---------- ANIMASI PEMBUKAAN PINTU KEMBAR ---------- */
+  .door-transition {
+    position: absolute;
+    inset: 0;
+    z-index: 99;
+    pointer-events: none;
+    display: none;
+  }
+  .door-transition.is-animating {
+    display: block;
+  }
+  .door-transition .leaf {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 50%;
+    background: var(--subuh);
+    box-shadow: inset 0 0 60px rgba(0,0,0,0.4);
+    border: 2px solid var(--pelita);
+    transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  .door-transition .leaf-left {
+    left: 0;
+    border-radius: 200px 0 0 24px;
+    transform: translateX(-100%);
+    border-right: 1px solid var(--pelita);
+  }
+  .door-transition .leaf-right {
+    right: 0;
+    border-radius: 0 200px 24px 0;
+    transform: translateX(100%);
+    border-left: 1px solid var(--pelita);
+  }
+  .door-transition.is-closed .leaf-left { transform: translateX(0); }
+  .door-transition.is-closed .leaf-right { transform: translateX(0); }
+
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:.32em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    text-align:center;
+    margin-bottom:6px;
+  }
+  h1{
+    font-family:'Amiri',serif;
+    font-weight:700;
+    font-size:30px;
+    line-height:1.2;
+    text-align:center;
+    color:var(--subuh);
+    margin-bottom:4px;
+  }
+  .lead{
+    font-family:'Amiri',serif;
+    font-style:italic;
+    font-size:19px;
+    text-align:center;
+    color:var(--ink-soft);
+    margin-bottom:22px;
+  }
+
+  /* ---------- game scene ---------- */
+  .scene{
+    position:relative;
+    border-radius:18px;
+    background:linear-gradient(180deg,#10403B 0%, #0C322E 100%);
+    box-shadow:inset 0 0 0 1px rgba(227,178,60,.18);
+    overflow:hidden;
+    cursor: pointer;
+  }
+  .scene svg{display:block;width:100%;height:auto}
+  .scene svg .signposts{display:none}
+
+  /* ---------- CSS MOTION PATH & ANIMATION ---------- */
+  #walker {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    offset-path: path("M200 330 C200 240 200 150 200 60");
+    offset-distance: 0%;
+    position: relative;
+    z-index: 10;
+  }
+
+  #walker .sprite {
+    transform-origin: center bottom;
+  }
+  
+  #walker.is-walking .sprite {
+    animation: walkWobble 0.22s infinite alternate ease-in-out;
+  }
+  #walker.is-walking .shadow-ellipse {
+    animation: shadowScale 0.22s infinite alternate ease-in-out;
+  }
+
+  @keyframes walkWobble {
+    0% { transform: translateY(0) scaleX(1) rotate(-4deg); }
+    100% { transform: translateY(-5px) scaleX(0.93) rotate(4deg); }
+  }
+  @keyframes shadowScale {
+    0% { transform: scale(1); opacity: 0.5; }
+    100% { transform: scale(0.75); opacity: 0.25; }
+  }
+
+  .doors.overlay{
+    position:absolute;left:0;right:0;top:0;bottom:0;
+    pointer-events:none;
+    z-index:2;
+  }
+  .doors.overlay .door{
+    position:absolute;
+    pointer-events:auto;
+    background:var(--embun);
+    padding:6px 10px 10px;
+    border-radius:40px 40px 12px 12px;
+    min-width:90px;min-height:64px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    box-shadow:0 8px 18px -10px rgba(8,30,28,.35), inset 0 0 0 1px rgba(227,178,60,.18);
+    transform:translateY(0) translateX(-50%);
+    top:2px;
+    transition: opacity 0.3s, transform 0.15s;
+  }
+  .doors.overlay .door-left{left:17.5%}
+  .doors.overlay .door-center{left:50%}
+  .doors.overlay .door-right{left:82.5%}
+
+  @media(max-width:520px){
+    .doors.overlay .door{min-width:64px;padding:6px 8px;font-size:13px;top:12px}
+  }
+
+  .doors{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:9px;
+    margin-top:16px;
+  }
+  .door{
+    cursor:pointer;
+    border:none;
+    background:var(--embun);
+    color:var(--subuh);
+    border-radius:60px 60px 12px 12px;
+    padding:14px 6px 12px;
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    box-shadow:0 6px 0 -2px rgba(8,30,28,.18), inset 0 0 0 1px rgba(227,178,60,.4);
+    transition:transform .15s ease, box-shadow .15s ease;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+  }
+  .door .ico{font-size:24px;line-height:1}
+  .door:hover{transform:translateY(-3px)}
+  .door:active{transform:translateY(0)}
+  .door:disabled{cursor:default;opacity:.55}
+  .door:focus-visible{outline:3px solid var(--pelita);outline-offset:3px}
+
+  .feedback{
+    min-height:24px;
+    text-align:center;
+    font-size:14px;
+    font-weight:600;
+    margin-top:14px;
+    opacity:0;
+    transition:opacity .25s ease;
+  }
+  .feedback.show{opacity:1}
+  .feedback.wrong{color:var(--tanah)}
+  .feedback.right{color:var(--daun)}
+
+  /* ---------- detail list ---------- */
+  .meta{list-style:none;margin:8px 0 6px}
+  .meta li{
+    display:flex;gap:14px;align-items:flex-start;
+    padding:13px 4px;
+    border-bottom:1px dashed rgba(21,48,44,.16);
+  }
+  .meta li:last-child{border-bottom:none}
+  .meta .k{
+    flex:0 0 86px;
+    font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--ink-soft);font-weight:600;padding-top:2px;
+  }
+  .meta .v{font-size:15.5px;font-weight:600;color:var(--ink);line-height:1.45}
+  .meta .v small{display:block;font-weight:500;color:var(--ink-soft);font-size:13px;margin-top:2px}
+
+  .bring{
+    background:rgba(46,139,98,.09);
+    border-radius:14px;
+    padding:16px 18px;
+    margin:18px 0 22px;
+  }
+  .bring h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--daun);margin-bottom:8px}
+  .bring ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+  .bring li{font-size:14.5px;display:flex;gap:9px;align-items:center}
+  .bring li::before{content:"✦";color:var(--pelita);font-size:12px}
+
+  /* ---------- buttons ---------- */
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .btn{
+    cursor:pointer;border:none;border-radius:14px;
+    padding:15px 12px;font-family:inherit;font-weight:700;font-size:15px;
+    transition:transform .14s ease, box-shadow .14s ease, background .2s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible{outline:3px solid var(--pelita);outline-offset:3px}
+  .btn-primary{background:var(--daun);color:#fff;box-shadow:0 8px 18px -8px rgba(46,139,98,.8)}
+  .btn-primary:hover{background:#27734f}
+  .btn-ghost{background:transparent;color:var(--subuh);box-shadow:inset 0 0 0 2px rgba(21,48,44,.25)}
+  .btn-ghost:hover{box-shadow:inset 0 0 0 2px var(--subuh)}
+  .btn-wide{width:100%;background:var(--pelita);color:var(--subuh);box-shadow:0 10px 22px -10px rgba(227,178,60,.9);margin-top:6px}
+  .btn-wide:hover{background:var(--pelita-soft)}
+  .btn-wide:disabled{opacity:.5;cursor:default}
+
+  /* ---------- form ---------- */
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px}
+  .field label .req{color:var(--tanah)}
+  .field input,.field textarea,.field select{
+    width:100%;border:1.5px solid rgba(21,48,44,.2);
+    background:#fff;border-radius:12px;padding:12px 14px;
+    font-family:inherit;font-size:15px;color:var(--ink);
+    transition:border-color .18s ease, box-shadow .18s ease;
+  }
+  .field textarea{resize:vertical;min-height:78px}
+  .field input:focus,.field textarea:focus,.field select:focus{
+    outline:none;border-color:var(--daun);box-shadow:0 0 0 3px rgba(46,139,98,.16);
+  }
+  .field .err{color:var(--tanah);font-size:12.5px;margin-top:5px;display:none}
+  .field.invalid .err{display:block}
+  .field.invalid input,.field.invalid select{border-color:var(--tanah)}
+
+  .status-pill{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:13px;font-weight:600;border-radius:999px;
+    padding:6px 14px;margin-bottom:18px;
+  }
+  .status-pill.hadir{background:rgba(46,139,98,.14);color:var(--daun)}
+  .status-pill.izin{background:rgba(196,106,75,.14);color:var(--tanah)}
+
+  /* ---------- thank you ---------- */
+  .thanks{text-align:center;padding:8px 4px 6px}
+  .thanks .mark{
+    width:74px;height:74px;margin:0 auto 22px;
+    border-radius:50%;display:grid;place-items:center;
+    background:rgba(46,139,98,.12);color:var(--daun);font-size:34px;
+    animation:pop .5s cubic-bezier(.2,1.4,.4,1) both .1s;
+  }
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .thanks p{color:var(--ink-soft);font-size:15.5px;line-height:1.6;margin-top:6px}
+  .thanks .small{font-size:13px;margin-top:18px;color:var(--ink-soft)}
+
+  .hint{text-align:center;font-size:12.5px;color:var(--ink-soft);margin-top:16px}
+
+  @media(prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  }
+</style>
+</head>
+<body>
+
+  <svg class="crescent" viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M70 50a30 30 0 1 1-30-30 24 24 0 1 0 30 30Z" fill="#E3B23C"/>
+  </svg>
+
+  <main class="card">
+    
+    <div class="door-transition" id="doorGate">
+      <div class="leaf leaf-left"></div>
+      <div class="leaf leaf-right"></div>
+    </div>
+
+    <section class="screen is-active" id="screen-game" aria-label="Permainan">
+      <p class="eyebrow">Sebelum masuk</p>
+      <h1>Aku ingin sholat</h1>
+      <p class="lead">Tempat mana yang aku tuju?</p>
+
+      <div class="scene">
+        <svg viewBox="0 0 400 360" role="img" aria-label="Peta tiga jalan: restoran, tempat wudhu, dapur">
+          <ellipse cx="200" cy="338" rx="150" ry="22" fill="#0A2B28"/>
+          <g fill="none" stroke="#C46A4B" stroke-width="10" stroke-linecap="round" opacity=".85" stroke-dasharray="2 16">
+            <path id="pathLeft"   d="M200 330 C150 260 110 180 70 78"/>
+            <path id="pathCenter" d="M200 330 C200 240 200 150 200 60"/>
+            <path id="pathRight"  d="M200 330 C250 260 290 180 330 78"/>
+          </g>
+          <g class="signposts" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="600" text-anchor="middle">
+            <g>
+              <path d="M40 78 q0 -26 30 -26 q30 0 30 26 v18 h-60 Z" fill="#F7F2E7" stroke="#E3B23C"/>
+              <text x="70" y="44" fill="#F7F2E7" font-size="20">🍽️</text>
+            </g>
+            <g>
+              <path d="M170 60 q0 -26 30 -26 q30 0 30 26 v18 h-60 Z" fill="#F7F2E7" stroke="#E3B23C"/>
+              <text x="200" y="26" fill="#F7F2E7" font-size="20">💧</text>
+            </g>
+            <g>
+              <path d="M300 78 q0 -26 30 -26 q30 0 30 26 v18 h-60 Z" fill="#F7F2E7" stroke="#E3B23C"/>
+              <text x="330" y="44" fill="#F7F2E7" font-size="20">🍳</text>
+            </g>
+          </g>
+          <g id="walker">
+            <ellipse class="shadow-ellipse" cx="0" cy="14" rx="12" ry="4" fill="#0A2B28" opacity=".5" style="transform-origin: center; transition: transform 0.22s;"/>
+            <g class="sprite">
+              <rect x="-9" y="-6" width="18" height="20" rx="8" fill="#2E8B62"/>
+              <circle cx="0" cy="-14" r="9" fill="#F0CE74"/>
+              <path d="M-9 -16 q9 -10 18 0 Z" fill="#15302C"/>
+            </g>
+          </g>
+        </svg>
+        
+        <div class="doors overlay">
+          <button class="door door-left" data-dest="restoran" data-path="M200 330 C150 260 110 180 70 78">
+            <span class="ico">🍽️</span>Restoran</button>
+          <button class="door door-center" data-dest="wudhu" data-correct="1" data-path="M200 330 C200 240 200 150 200 60">
+            <span class="ico">💧</span>Tempat Wudhu</button>
+          <button class="door door-right" data-dest="dapur" data-path="M200 330 C250 260 290 180 330 78">
+            <span class="ico">🍳</span>Dapur</button>
+        </div>
+      </div>
+
+      <p class="feedback" id="feedback" role="status"></p>
+      <button class="btn btn-wide" id="toDetail" style="display:none">Silahkan Masuk →</button>
+    </section>
+
+    <section class="screen" id="screen-detail" aria-label="Detail kegiatan">
+      <p class="eyebrow">Undangan</p>
+      <h1>PPLS 2026</h1>
+      <p class="lead">Generus Menjangan</p>
+
+      <ul class="meta">
+        <li><span class="k">Tanggal</span><span class="v">Jumat, 3 Juli 2026</span></li>
+        <li><span class="k">Waktu</span><span class="v">08.00 WIB<small>Pagi – selesai</small></span></li>
+        <li><span class="k">Tempat</span><span class="v">Masjid Al-Hidayah<small>Menjangan, Semarang Timur</small></span></li>
+      </ul>
+
+      <div class="bring">
+        <h3>Yang perlu dibawa</h3>
+        <ul>
+          <li>Al-Qur'an dan Alat Tulis</li>
+          <li>Alat sholat</li>
+          <li>Air minum (opsional)</li>
+        </ul>
+      </div>
+
+      <p class="eyebrow" style="margin-bottom:12px">Konfirmasi kehadiran</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" data-status="Hadir">Hadir</button>
+        <button class="btn btn-ghost" data-status="Izin">Izin</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-form" aria-label="Formulir konfirmasi">
+      <p class="eyebrow">Langkah terakhir</p>
+      <h1>Amal sholeh</h1>
+      <p class="lead" id="formSub">Isi data diri, agar kami siapkan tempatmu</p>
+
+      <span class="status-pill hadir" id="statusPill">✓ Hadir</span>
+
+      <div class="field" id="f-nama">
+        <label for="nama">Nama lengkap <span class="req">*</span></label>
+        <input id="nama" type="text" placeholder="Nama kamu" autocomplete="name">
+        <span class="err">Nama belum diisi.</span>
+      </div>
+
+      <div class="field" id="f-wa">
+        <label for="wa">No. WhatsApp Orangtua<span class="req">*</span></label>
+        <input id="wa" type="tel" inputmode="numeric" placeholder="08xxxxxxxxxx" autocomplete="tel">
+        <span class="err">Masukkan nomor yang benar (min. 9 digit).</span>
+      </div>
+
+      <div class="field" id="f-jumlah">
+        <label for="jumlah">Kategori Generus</label>
+        <select id="jumlah">
+          <option value="Cabe Rawit">Cabe Rawit</option>
+          <option value="Pra Remaja">Pra Remaja</option>
+          <option value="Remaja">Remaja</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="pesan">Pesan / doa (opsional)</label>
+        <textarea id="pesan" placeholder="Tulis pesan singkat..."></textarea>
+      </div>
+
+      <button class="btn btn-wide" id="submitForm">Kirim konfirmasi</button>
+      <p class="hint">Data ini hanya untuk panitia kegiatan.</p>
+    </section>
+
+    <section class="screen" id="screen-thanks" aria-label="Terima kasih">
+      <div class="thanks">
+        <div class="mark" id="thanksMark">🌙</div>
+        <p class="eyebrow">اَلْحَمْدُ لِلَّهِ جَزَاكُمُ اللَّهُ خَيْرًا</p>
+        <h1 id="thanksTitle">Sampai jumpa di sana</h1>
+        <p id="thanksMsg">Kami tunggu kehadiranmu di tanggal yang sudah ditentukan. Semoga Allah paring aman selamat lancar barokah.</p>
+        <p class="small">Catat tanggalnya ya — <strong>Jumat, 3 Juli 2026</strong>.</p>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+(function(){
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const screens = {
+    game:   document.getElementById('screen-game'),
+    detail: document.getElementById('screen-detail'),
+    form:   document.getElementById('screen-form'),
+    thanks: document.getElementById('screen-thanks')
+  };
+  
+  function show(name){
+    Object.values(screens).forEach(s=>s.classList.remove('is-active'));
+    screens[name].classList.add('is-active');
+    document.querySelector('.card').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+
+  /* ---------- GAME LOGIC ---------- */
+  const scene = document.querySelector('.scene');
+  const walker = document.getElementById('walker');
+  const feedback = document.getElementById('feedback');
+  const toDetail = document.getElementById('toDetail');
+  const doors = document.querySelectorAll('.door');
+  const doorGate = document.getElementById('doorGate');
+  
+  let solved = false;
+  let busy = false;
+  const labels = {restoran:'restoran 🍽️', dapur:'dapur 🍳'};
+
+  function setFeedback(text, type){
+    feedback.textContent = text;
+    feedback.className = 'feedback show ' + type;
+  }
+
+  function animateAlongPath(pathData, reverse = false, duration = 1200, stopPercent = 100) {
+    return new Promise(resolve => {
+      walker.style.offsetPath = `path("${pathData}")`;
+      walker.classList.add('is-walking');
+
+      const startDist = reverse ? (stopPercent + '%') : '0%';
+      const endDist = reverse ? '0%' : (stopPercent + '%');
+
+      if (reduce) {
+        walker.style.offsetDistance = endDist;
+        walker.classList.remove('is-walking');
+        resolve();
+        return;
+      }
+
+      const anim = walker.animate([
+        { offsetDistance: startDist },
+        { offsetDistance: endDist }
+      ], {
+        duration: duration,
+        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        fill: 'forwards'
+      });
+
+      anim.onfinish = () => {
+        walker.classList.remove('is-walking');
+        resolve();
+      };
+    });
+  }
+
+  scene.addEventListener('click', async (e) => {
+    const doorBtn = e.target.closest('.door');
+    if (solved || busy || !doorBtn) return;
+    
+    busy = true;
+    feedback.className = 'feedback';
+    
+    const pathString = doorBtn.dataset.path;
+    const isCorrect = doorBtn.dataset.correct === '1';
+
+    if (isCorrect) {
+      await animateAlongPath(pathString, false, 1300, 85);
+      solved = true;
+      doors.forEach(d => d.disabled = true);
+      setFeedback('Tempat wudhu! Mari berwudhu dulu sebelum sholat', 'right');
+      toDetail.style.display = 'block';
+      busy = false;
+    } else {
+      await animateAlongPath(pathString, false, 1300, 92);
+      setFeedback(`Itu ${labels[doorBtn.dataset.dest]}. Bukan untuk sholat — coba cari tempat wudhu.`, 'wrong');
+      
+      setTimeout(async () => {
+        await animateAlongPath(pathString, true, 1200, 92);
+        busy = false;
+      }, 1100);
+    }
+  });
+
+  /* TRANSISI PINTU KEMBAR TERBUKA */
+  toDetail.addEventListener('click', () => {
+    if (reduce) {
+      show('detail');
+      return;
+    }
+
+    doorGate.classList.add('is-animating');
+    
+    requestAnimationFrame(() => {
+      doorGate.classList.add('is-closed');
+    });
+
+    setTimeout(() => {
+      show('detail');
+      doorGate.classList.remove('is-closed');
+    }, 450);
+
+    setTimeout(() => {
+      doorGate.classList.remove('is-animating');
+    }, 1250);
+  });
+
+  /* ---------- DETAIL -> FORM ---------- */
+  let chosenStatus = 'Hadir';
+  document.querySelectorAll('[data-status]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      chosenStatus = b.dataset.status;
+      const pill = document.getElementById('statusPill');
+      const sub  = document.getElementById('formSub');
+      const fJumlah = document.getElementById('f-jumlah');
+      if(chosenStatus==='Hadir'){
+        pill.className='status-pill hadir'; pill.textContent='✓ Hadir';
+        sub.textContent='Agar kami siapkan tempatmu';
+        fJumlah.style.display='';
+      } else {
+        pill.className='status-pill izin'; pill.textContent='○ Izin';
+        sub.textContent='Mengisi data diri. Tidak apa-apa, اَلْحَمْدُ لِلَّهِ جَزَاكُمُ اللَّهُ خَيْرًا sudah mengabari';
+        fJumlah.style.display='none';
+      }
+      show('form');
+    });
+  });
+
+  /* ---------- VALIDATION & DIRECT GOOGLE SHEET SUBMIT ---------- */
+  function flag(id, bad){ document.getElementById(id).classList.toggle('invalid', bad); }
+
+  document.getElementById('submitForm').addEventListener('click', async function(){
+    const nama = document.getElementById('nama').value.trim();
+    const wa = document.getElementById('wa').value.replace(/\D/g,'');
+    const kategori = document.getElementById('jumlah').value;
+    const pesan = document.getElementById('pesan').value.trim();
+    
+    const badNama = nama.length === 0;
+    const badWa = wa.length < 9;
+    flag('f-nama', badNama);
+    flag('f-wa', badWa);
+    if(badNama){ document.getElementById('nama').focus(); return; }
+    if(badWa){ document.getElementById('wa').focus(); return; }
+
+    // Efek loading tombol submit
+    const submitBtn = this;
+    const originalText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Mengirim...';
+
+    // ===============================================
+    // !!! PASTE URL GOOGLE APPS SCRIPT KAMU DI SINI !!!
+    // ===============================================
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyxukcssxEYHEYT-mGrERtAe_S3g7ciCOeM07iU_s33HtsG-sULW55_LpHsuxFFWO-Czw/exec';
+
+    // Buat data query string
+    const targetUrl = `${WEB_APP_URL}?status=${encodeURIComponent(chosenStatus)}&nama=${encodeURIComponent(nama)}&wa=${encodeURIComponent(wa)}&kategori=${encodeURIComponent(chosenStatus === 'Hadir' ? kategori : '-')}&pesan=${encodeURIComponent(pesan)}`;
+
+    try {
+      // Kirim data menggunakan Fetch API metode GET (JSONP / No-CORS friendly)
+      await fetch(targetUrl, { method: 'POST', mode: 'no-cors' });
+    } catch (error) {
+      console.error('Pengiriman gagal:', error);
+    }
+
+    // Set halaman sukses
+    const mark = document.getElementById('thanksMark');
+    const title = document.getElementById('thanksTitle');
+    const msg = document.getElementById('thanksMsg');
+    if(chosenStatus==='Hadir'){
+      mark.textContent='🌙'; title.textContent='Sampai jumpa di sana';
+      msg.textContent='Halo, ' + nama + '. Kami tunggu kehadiranmu di tanggal yang sudah ditentukan. Semoga Allah paring aman selamat lancar barokah.';
+    } else {
+      mark.textContent='🤲'; title.textContent='Terima kasih sudah mengabari';
+      msg.textContent='Tidak apa-apa, ' + nama + '. Semoga Allah paring lain waktu bisa berkumpul bersama.';
+    }
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = originalText;
+    show('thanks');
+  });
+
+  ['nama','wa'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', ()=>{
+      document.getElementById('f-'+id).classList.remove('invalid');
+    });
+  });
+})();
+</script>
+</body>
+</html>
